@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <title>EcoSnap Splash Screen</title><!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script><!-- Canva SDKs -->
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Simple keyframe animations without viewport units */
+    @keyframes eco-pulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.8; }
+    }
+
+    @keyframes eco-float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+      100% { transform: translateY(0); }
+    }
+
+    @keyframes eco-fade-up {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .eco-pulse {
+      animation: eco-pulse 3s ease-in-out infinite;
+    }
+
+    .eco-float {
+      animation: eco-float 4s ease-in-out infinite;
+    }
+
+    .eco-fade-up {
+      animation: eco-fade-up 0.9s ease-out forwards;
+    }
+
+    /* Focus ring tweak for accessibility */
+    .focus-visible-outline:focus-visible {
+      outline: 3px solid #16a34a;
+      outline-offset: 2px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full">
+  <header class="sr-only">
+   <h1>EcoSnap Splash Screen</h1>
+  </header>
+  <main class="h-full w-full flex items-center justify-center">
+   <div id="app-wrapper" class="w-full h-full flex items-center justify-center bg-[#f5fff8]">
+    <section class="max-w-md w-full mx-4 flex flex-col items-center justify-center p-8" aria-label="EcoSnap splash screen" id="card-surface"><!-- Centered logo -->
+     <div class="mb-8 eco-float" aria-hidden="true">
+      <div id="glow-circle" class="absolute w-48 h-48 -ml-24 -mt-24 rounded-full eco-pulse opacity-50"></div>
+      <svg id="eco-logo" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 120 120" class="w-32 h-32 relative z-10"><!-- Background circle --> <circle id="logo-circle" cx="60" cy="60" r="52" fill="#ffffff" /> <!-- Leaf --> <path id="logo-leaf" d="M30 72c12-30 42-38 60-40-2 18-10 48-40 60-10-2-18-8-20-20z" fill="#22c55e" /> <!-- Leaf vein --> <path id="logo-vein" d="M46 70c8-16 22-26 32-30" stroke="#15803d" stroke-width="3" stroke-linecap="round" fill="none" /> <!-- Tiny sparkles --> <circle id="sparkle-1" cx="35" cy="32" r="3" /> <circle id="sparkle-2" cx="82" cy="92" r="2.5" /> <circle id="sparkle-3" cx="92" cy="42" r="2" />
+      </svg>
+     </div><!-- Content -->
+     <div class="text-center space-y-3 eco-fade-up mb-8">
+      <h2 id="main-title" class="tracking-tight">EcoSnap</h2>
+      <p id="subtitle-text" class="font-medium">Capture a greener future.</p>
+      <p id="body-text" class="leading-relaxed text-sm">Smart, simple, sustainable. Turn everyday choices into positive climate impact with a single snap.</p>
+     </div><!-- Loading bar -->
+     <div class="w-full mb-6 eco-fade-up">
+      <div id="progress-container" class="w-full h-2 rounded-full overflow-hidden">
+       <div id="progress-bar" class="h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+      <p id="loading-text" class="text-center mt-3 text-sm font-medium">Loading...</p>
+     </div>
+     <div class="mt-4"><span id="tagline-text" class="text-sm font-medium"> Smart, simple, sustainable. </span>
+     </div>
+    </section>
+   </div>
+  </main>
+  <footer class="sr-only">
+   EcoSnap splash footer.
+  </footer>
+  <script>
+    // Safe guard if elementSdk is not available (e.g., preview environments)
+    (function () {
+      const defaultConfig = {
+        // Colors (up to 5)
+        background_color: "#f5fff8",   // very soft green-tinted white
+        surface_color: "#ffffff",      // pure white card
+        text_color: "#064e3b",         // deep green text
+        primary_action_color: "#22c55e", // main green button / accents
+        secondary_action_color: "#16a34a", // darker green hover & accents
+
+        // Font controls
+        font_family: "system-ui",
+        font_size: 18,
+
+        // Text content
+        main_title: "EcoSnap",
+        subtitle: "Capture a greener future.",
+        tagline: "Smart, simple, sustainable."
+      };
+
+      // Cache DOM references once
+      const dom = {
+        appWrapper: document.getElementById("app-wrapper"),
+        cardSurface: document.getElementById("card-surface"),
+        glowCircle: document.getElementById("glow-circle"),
+        logoCircle: document.getElementById("logo-circle"),
+        logoLeaf: document.getElementById("logo-leaf"),
+        logoVein: document.getElementById("logo-vein"),
+        sparkle1: document.getElementById("sparkle-1"),
+        sparkle2: document.getElementById("sparkle-2"),
+        sparkle3: document.getElementById("sparkle-3"),
+        mainTitle: document.getElementById("main-title"),
+        subtitleText: document.getElementById("subtitle-text"),
+        bodyText: document.getElementById("body-text"),
+        taglineText: document.getElementById("tagline-text"),
+        progressContainer: document.getElementById("progress-container"),
+        progressBar: document.getElementById("progress-bar"),
+        loadingText: document.getElementById("loading-text")
+      };
+
+      function applyConfig(config) {
+        const cfg = Object.assign({}, defaultConfig, config || {});
+
+        const baseFont = cfg.font_family || defaultConfig.font_family;
+        const fontStack = baseFont + ", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        const baseSize = Number(cfg.font_size) || defaultConfig.font_size;
+
+        // Colors
+        const bg = cfg.background_color || defaultConfig.background_color;
+        const surface = cfg.surface_color || defaultConfig.surface_color;
+        const textColor = cfg.text_color || defaultConfig.text_color;
+        const primary = cfg.primary_action_color || defaultConfig.primary_action_color;
+        const secondary = cfg.secondary_action_color || defaultConfig.secondary_action_color;
+
+        // Backgrounds & surfaces
+        if (dom.appWrapper) dom.appWrapper.style.backgroundColor = bg;
+        if (dom.cardSurface) dom.cardSurface.style.backgroundColor = surface;
+
+        // Progress bar colors
+        if (dom.progressContainer) dom.progressContainer.style.backgroundColor = surface;
+        if (dom.progressBar) dom.progressBar.style.backgroundColor = primary;
+
+        // SVG coloring
+        if (dom.glowCircle) dom.glowCircle.style.background =
+          "radial-gradient(circle at 30% 20%, " +
+          primary +
+          "33, " +
+          surface +
+          " 60%)";
+
+        if (dom.logoCircle) dom.logoCircle.setAttribute("fill", surface);
+        if (dom.logoLeaf) dom.logoLeaf.setAttribute("fill", primary);
+        if (dom.logoVein) dom.logoVein.setAttribute("stroke", secondary);
+
+        if (dom.sparkle1) dom.sparkle1.setAttribute("fill", textColor);
+        if (dom.sparkle2) dom.sparkle2.setAttribute("fill", textColor);
+        if (dom.sparkle3) dom.sparkle3.setAttribute("fill", textColor);
+
+        // Typography sizes (scaled)
+        if (dom.mainTitle) {
+          dom.mainTitle.style.fontFamily = fontStack;
+          dom.mainTitle.style.fontSize = (baseSize * 2) + "px";
+          dom.mainTitle.style.color = textColor;
+        }
+
+        if (dom.subtitleText) {
+          dom.subtitleText.style.fontFamily = fontStack;
+          dom.subtitleText.style.fontSize = (baseSize * 1.1) + "px";
+          dom.subtitleText.style.color = secondary;
+        }
+
+        if (dom.bodyText) {
+          dom.bodyText.style.fontFamily = fontStack;
+          dom.bodyText.style.fontSize = baseSize + "px";
+          dom.bodyText.style.color = textColor;
+        }
+
+        if (dom.taglineText) {
+          dom.taglineText.style.fontFamily = fontStack;
+          dom.taglineText.style.fontSize = (baseSize * 0.9) + "px";
+          dom.taglineText.style.color = textColor;
+        }
+
+        if (dom.loadingText) {
+          dom.loadingText.style.fontFamily = fontStack;
+          dom.loadingText.style.fontSize = (baseSize * 0.85) + "px";
+          dom.loadingText.style.color = secondary;
+        }
+
+        // Text content from config
+        if (dom.mainTitle) dom.mainTitle.textContent = cfg.main_title || defaultConfig.main_title;
+        if (dom.subtitleText) dom.subtitleText.textContent = cfg.subtitle || defaultConfig.subtitle;
+        if (dom.taglineText) dom.taglineText.textContent = cfg.tagline || defaultConfig.tagline;
+      }
+
+      // Initialize Canva Element SDK if available
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig: defaultConfig,
+          onConfigChange: async function (config) {
+            applyConfig(config);
+          },
+          mapToCapabilities: function (config) {
+            const cfg = Object.assign({}, defaultConfig, config || {});
+
+            const backgroundRecolorable = {
+              get: function () { return cfg.background_color || defaultConfig.background_color; },
+              set: function (value) {
+                cfg.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            };
+
+            const surfaceRecolorable = {
+              get: function () { return cfg.surface_color || defaultConfig.surface_color; },
+              set: function (value) {
+                cfg.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            };
+
+            const textRecolorable = {
+              get: function () { return cfg.text_color || defaultConfig.text_color; },
+              set: function (value) {
+                cfg.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            };
+
+            const primaryActionRecolorable = {
+              get: function () { return cfg.primary_action_color || defaultConfig.primary_action_color; },
+              set: function (value) {
+                cfg.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            };
+
+            const secondaryActionRecolorable = {
+              get: function () { return cfg.secondary_action_color || defaultConfig.secondary_action_color; },
+              set: function (value) {
+                cfg.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            };
+
+            const fontEditable = {
+              get: function () { return cfg.font_family || defaultConfig.font_family; },
+              set: function (value) {
+                cfg.font_family = value;
+                window.elementSdk.setConfig({ font_family: value });
+              }
+            };
+
+            const fontSizeable = {
+              get: function () { return Number(cfg.font_size) || defaultConfig.font_size; },
+              set: function (value) {
+                cfg.font_size = value;
+                window.elementSdk.setConfig({ font_size: value });
+              }
+            };
+
+            return {
+              recolorables: [
+                backgroundRecolorable,
+                surfaceRecolorable,
+                textRecolorable,
+                primaryActionRecolorable,
+                secondaryActionRecolorable
+              ],
+              borderables: [],
+              fontEditable: fontEditable,
+              fontSizeable: fontSizeable
+            };
+          },
+          mapToEditPanelValues: function (config) {
+            const cfg = Object.assign({}, defaultConfig, config || {});
+            return new Map([
+              ["main_title", cfg.main_title || defaultConfig.main_title],
+              ["subtitle", cfg.subtitle || defaultConfig.subtitle],
+              ["tagline", cfg.tagline || defaultConfig.tagline]
+            ]);
+          }
+        });
+
+        // Apply defaults on first load
+        applyConfig(window.elementSdk.config || defaultConfig);
+      } else {
+        // Fallback if SDK isn't present
+        applyConfig(defaultConfig);
+      }
+
+      // Loading animation
+      let progress = 0;
+      const loadingInterval = setInterval(function() {
+        progress += Math.random() * 15 + 5; // Random increment between 5-20
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(loadingInterval);
+          
+          // Update UI when loading complete
+          if (dom.progressBar) dom.progressBar.style.width = "100%";
+          if (dom.loadingText) dom.loadingText.textContent = "Ready!";
+          
+          // Hide loading elements after completion
+          setTimeout(function() {
+            if (dom.progressContainer) dom.progressContainer.style.opacity = "0";
+            if (dom.loadingText) dom.loadingText.style.opacity = "0";
+          }, 300);
+        } else {
+          if (dom.progressBar) dom.progressBar.style.width = progress + "%";
+        }
+      }, 200);
+    })();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a988275e36c6eef',t:'MTc2NDk4OTc4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
